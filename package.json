@@ -28,7 +28,7 @@
     "@octokit/rest": "^16.43.2",
     "actions-toolkit": "^2.1.0",
     "husky": "^4.3.8",
-    "lodash": "^4.17.21",
+    "lodash": "^4.17.23",
     "node-fetch": "^3.3.0"
   },
   "devDependencies": {
