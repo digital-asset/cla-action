@@ -3,7 +3,7 @@ import { context } from '@actions/github'
 
 import * as core from '@actions/core'
 import * as input from './shared/getInputs'
-import { getPrSignComment } from './shared/pr-sign-comment'
+import { getPrSignComment, normalizeSignComment } from './shared/pr-sign-comment'
 
 
 export async function addEmptyCommit() {
@@ -13,7 +13,7 @@ export async function addEmptyCommit() {
     if (context.payload.comment) {
 
         //Do empty commit only when the contributor signs the CLA with the PR comment
-        if (context.payload.comment.body.toLowerCase().trim() === getPrSignComment().toLowerCase().trim()) {
+        if (normalizeSignComment(context.payload.comment.body) === normalizeSignComment(getPrSignComment())) {
             try {
                 const message = input.getSignedCommitMessage() ?
                     input.getSignedCommitMessage().replace('$contributorName', contributorName) :
