@@ -2,6 +2,7 @@ import { octokit } from '../octokit'
 import { context } from '@actions/github'
 import { CommitterMap, CommittersDetails, ReactedCommitterMap } from '../interfaces'
 import { getUseDcoFlag, getCustomPrSignComment } from '../shared/getInputs'
+import { normalizeSignComment } from '../shared/pr-sign-comment'
 
 import * as core from '@actions/core'
 
@@ -59,7 +60,7 @@ function isCommentSignedByUser(comment: string, commentAuthor: string): boolean 
         return false
     }
     if (getCustomPrSignComment() !== "") {
-        return getCustomPrSignComment().toLowerCase() === comment
+        return normalizeSignComment(getCustomPrSignComment()) === normalizeSignComment(comment)
     }
     // using a `string` true or false purposely as github action input cannot have a boolean value
     switch (getUseDcoFlag()) {

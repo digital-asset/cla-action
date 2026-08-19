@@ -828,6 +828,7 @@ Object.defineProperty(exports, "__esModule", ({ value: true }));
 const octokit_1 = __nccwpck_require__(3258);
 const github_1 = __nccwpck_require__(5438);
 const getInputs_1 = __nccwpck_require__(3611);
+const pr_sign_comment_1 = __nccwpck_require__(6718);
 function signatureWithPRComment(committerMap, committers) {
     return __awaiter(this, void 0, void 0, function* () {
         let repoId = github_1.context.payload.repository.id;
@@ -879,7 +880,7 @@ function isCommentSignedByUser(comment, commentAuthor) {
         return false;
     }
     if ((0, getInputs_1.getCustomPrSignComment)() !== "") {
-        return (0, getInputs_1.getCustomPrSignComment)().toLowerCase() === comment;
+        return (0, pr_sign_comment_1.normalizeSignComment)((0, getInputs_1.getCustomPrSignComment)()) === (0, pr_sign_comment_1.normalizeSignComment)(comment);
     }
     // using a `string` true or false purposely as github action input cannot have a boolean value
     switch ((0, getInputs_1.getUseDcoFlag)()) {
@@ -1129,12 +1130,20 @@ var __importStar = (this && this.__importStar) || function (mod) {
     return result;
 };
 Object.defineProperty(exports, "__esModule", ({ value: true }));
-exports.getPrSignComment = void 0;
+exports.normalizeSignComment = exports.getPrSignComment = void 0;
 const input = __importStar(__nccwpck_require__(3611));
 function getPrSignComment() {
     return input.getCustomPrSignComment() || "I have read the CLA Document and I hereby sign the CLA";
 }
 exports.getPrSignComment = getPrSignComment;
+// Contributors commonly append a trailing period or extra whitespace to the sign
+// phrase. Normalize both sides of the comparison so a comment such as
+// "...and agree to its terms." still counts as a valid signature instead of
+// being silently ignored.
+function normalizeSignComment(text) {
+    return text.trim().toLowerCase().replace(/[.\s]+$/g, "");
+}
+exports.normalizeSignComment = normalizeSignComment;
 
 
 /***/ }),
